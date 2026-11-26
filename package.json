@@ -1,0 +1,12 @@
+{
+  "name": "bamboo-panel-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Автономный калькулятор стоимости бамбуковых панелей",
+  "scripts": {
+    "build": "node -e \"console.log('Static site: no build required')\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
