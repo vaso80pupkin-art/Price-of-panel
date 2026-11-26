@@ -634,7 +634,45 @@ function showPriceSettings(){const rows=priceRows();$('modalRoot').className='mo
 let photoData='';
 function handlePhoto(file){if(!file)return; const done=data=>{photoData=data;$('photoPreview').src=data;$('photoPreview').classList.add('visible');$('pdfPhotoImage').src=data;$('pdfPhotoSection').classList.remove('hidden');$('photoPdfTitle').classList.remove('hidden');$('photoStatus').textContent=`Фото добавлено (${Math.round(file.size/1024)} КБ). При печати PDF оно попадет в раздел «Фото объекта».`;}; if(file.size<=4*1024*1024){const r=new FileReader();r.onload=()=>done(r.result);r.readAsDataURL(file);return;} const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,800/img.width),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);done(canvas.toDataURL('image/jpeg',.78));};img.src=r.result;};r.readAsDataURL(file);}
 function capitalizeName(value){return String(value||'').replace(/(^|[\s-])([а-яёa-z])/gi,(m,space,letter)=>space+letter.toUpperCase());}
-function formatPhone(value){ const raw=String(value||''); const trimmed=raw.trim(); if(/^\+\s*(?!7(?:\D|$))/.test(trimmed)) return trimmed; let digits=raw.replace(/\D/g,''); if(!digits)return ''; if(digits[0]==='8'&&digits.length>=11)digits='7'+digits.slice(1); else if(digits.length===10||digits[0]!=='7')digits='7'+digits; digits=digits.slice(0,11); let out='+7'; if(digits.length>1)out+=' '+digits.slice(1,4); if(digits.length>4)out+=' '+digits.slice(4,7); if(digits.length>7)out+=' '+digits.slice(7,9); if(digits.length>9)out+=' '+digits.slice(9,11); return out; }
+
+/* ===== МАСКА ТЕЛЕФОНА +7 777 777 77 77 (с фиксом backspace и курсора) ===== */
+function formatPhone(raw) {
+  let digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length === 11 && digits[0] === '8') digits = '7' + digits.slice(1);
+  else if (digits.length === 10 && digits[0] !== '7') digits = '7' + digits;
+  else if (digits[0] !== '7' && digits[0] !== '8') digits = '7' + digits;
+  digits = digits.slice(0, 11);
+  let out = '+7';
+  if (digits.length > 1) out += ' ' + digits.slice(1, 4);
+  if (digits.length > 4) out += ' ' + digits.slice(4, 7);
+  if (digits.length > 7) out += ' ' + digits.slice(7, 9);
+  if (digits.length > 9) out += ' ' + digits.slice(9, 11);
+  return out;
+}
+function applyPhoneMask(input) {
+  if (!input) return;
+  input.addEventListener('input', () => {
+    const oldValue = input.value;
+    const pos = input.selectionStart;
+    const digitsBefore = oldValue.slice(0, pos).replace(/\D/g, '').length;
+    const newValue = formatPhone(oldValue);
+    if (oldValue === newValue) return;
+    input.value = newValue;
+    let newPos = 0, count = 0;
+    while (newPos < newValue.length && count < digitsBefore) {
+      if (/\d/.test(newValue[newPos])) count++;
+      newPos++;
+    }
+    try { input.setSelectionRange(newPos, newPos); } catch (e) {}
+  });
+  input.addEventListener('focus', () => {
+    if (!input.value) { input.value = '+7 '; try { input.setSelectionRange(3, 3); } catch (e) {} }
+  });
+  input.addEventListener('blur', () => {
+    if (input.value.trim() === '+7' || input.value.trim() === '') input.value = '';
+  });
+}
 
 function applyTheme(theme){ const light=theme==='light'; document.body.classList.toggle('light-theme',light); $('themeToggle').textContent=light?'☀️':'🌙'; $('themeToggle').setAttribute('aria-label',light?'Включить темную тему':'Включить светлую тему'); try{localStorage.setItem('bambooTheme',light?'light':'dark');}catch(e){} }
 function initTheme(){ let theme='dark'; try{theme=localStorage.getItem('bambooTheme')||'dark';}catch(e){} applyTheme(theme); $('themeToggle').onclick=()=>applyTheme(document.body.classList.contains('light-theme')?'dark':'light'); }
@@ -653,7 +691,11 @@ const RELEASE_PROMPT=`Manus, мы закончили разработку. На�
 7. Загрузи эту структуру в мой GitHub.
 8. ОБЯЗАТЕЛЬНО: Удали кнопку 'Подготовка к релизу' из финального кода. В собранном ZIP и на GitHub этой кнопки быть не должно.`;
 function showReleaseModal(){ $('modalRoot').className='modal-backdrop'; $('modalRoot').innerHTML='<div class="modal"><h2>Сборка проекта</h2><p>Пришло время собрать финальную версию. Скопируй этот промпт и отправь его в Manus, чтобы получить ZIP-архив и загрузить проект на GitHub</p><textarea id="releasePrompt" rows="12"></textarea><div class="actions"><button class="btn primary" id="copyReleasePrompt">Скопировать промпт</button><button class="btn secondary" id="closeReleaseModal">Закрыть</button></div></div>'; $('releasePrompt').value=RELEASE_PROMPT; $('closeReleaseModal').onclick=()=>$('modalRoot').className='hidden'; $('copyReleasePrompt').onclick=()=>{const text=$('releasePrompt').value; const done=()=>{ $('modalRoot').className='hidden'; openModal('Скопировано!','Промпт скопирован в буфер обмена.'); setTimeout(()=>$('modalRoot').className='hidden',1400);}; const fallback=()=>{ $('releasePrompt').focus(); $('releasePrompt').select(); try{document.execCommand('copy');}catch(e){} done();}; if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();}; }
-$('releaseBtn').onclick=showReleaseModal; $('priceSettingsBtn').onclick=showPriceSettings; function showPhotoChooser(){ $('modalRoot').className='modal-backdrop'; $('modalRoot').innerHTML='<div class="modal"><h2>Фото объекта</h2><p>Выберите источник фотографии.</p><div class="actions"><button class="btn primary" id="takePhotoBtn">Сделать фото (камера)</button><button class="btn secondary" id="galleryPhotoBtn">Выбрать из галереи</button><button class="btn secondary" id="closePhotoChooser">Закрыть</button></div></div>'; $('takePhotoBtn').onclick=()=>{$('modalRoot').className='hidden';$('photoCameraInput').click();}; $('galleryPhotoBtn').onclick=()=>{$('modalRoot').className='hidden';$('photoInput').click();}; $('closePhotoChooser').onclick=()=>{$('modalRoot').className='hidden';}; } $('photoBtn').onclick=showPhotoChooser; $('photoInput').onchange=e=>handlePhoto(e.target.files[0]); $('photoCameraInput').onchange=e=>handlePhoto(e.target.files[0]); $('clientName').addEventListener('input',e=>{const pos=e.target.selectionStart;e.target.value=capitalizeName(e.target.value);e.target.setSelectionRange(pos,pos);}); $('clientPhone').addEventListener('input',e=>{e.target.value=formatPhone(e.target.value);}); $('clientPhone2').addEventListener('input',e=>{e.target.value=formatPhone(e.target.value);}); setInterval(save,5000);
+$('releaseBtn').onclick=showReleaseModal; $('priceSettingsBtn').onclick=showPriceSettings; function showPhotoChooser(){ $('modalRoot').className='modal-backdrop'; $('modalRoot').innerHTML='<div class="modal"><h2>Фото объекта</h2><p>Выберите источник фотографии.</p><div class="actions"><button class="btn primary" id="takePhotoBtn">Сделать фото (камера)</button><button class="btn secondary" id="galleryPhotoBtn">Выбрать из галереи</button><button class="btn secondary" id="closePhotoChooser">Закрыть</button></div></div>'; $('takePhotoBtn').onclick=()=>{$('modalRoot').className='hidden';$('photoCameraInput').click();}; $('galleryPhotoBtn').onclick=()=>{$('modalRoot').className='hidden';$('photoInput').click();}; $('closePhotoChooser').onclick=()=>{$('modalRoot').className='hidden';}; } $('photoBtn').onclick=showPhotoChooser; $('photoInput').onchange=e=>handlePhoto(e.target.files[0]); $('photoCameraInput').onchange=e=>handlePhoto(e.target.files[0]); $('clientName').addEventListener('input',e=>{const pos=e.target.selectionStart;e.target.value=capitalizeName(e.target.value);e.target.setSelectionRange(pos,pos);});
+applyPhoneMask($('clientPhone'));
+applyPhoneMask($('clientPhone2'));
+setInterval(save,5000);
+
 fillSelects(); renderServices(); restore(); initTheme(); updateRangeLabels(); calculate(); initLongPressTooltips();
 </script>
 </body>
