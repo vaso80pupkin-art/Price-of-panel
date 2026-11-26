@@ -69,6 +69,13 @@
     .photo-preview.visible { display:block; }
     .pdf-meta { margin-top:14px; padding-top:12px; border-top:1px solid #315345; font-size:12px; }
     .pdf-contact { margin-top:8px; color:var(--muted); }
+    .screen-preview-table { overflow:auto; }
+    .screen-preview-table table { width:100%; border-collapse:collapse; min-width:560px; font-size:12px; }
+    .screen-preview-table th,.screen-preview-table td { padding:7px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+    .screen-preview-table th { color:var(--accent); background:var(--surface-2); position:sticky; top:0; }
+    .screen-preview-table td:nth-child(3),.screen-preview-table td:nth-child(4),.screen-preview-table td:nth-child(5) { text-align:right; white-space:nowrap; }
+    .screen-preview-table .screen-preview-total td { color:var(--accent); font-weight:900; border-top:1px solid var(--accent-2); }
+    #resultCard > :not(#screenPreviewTable):not(.actions) { display:none; }
     @media print { .app-logo { display:block !important; width:120px; height:62px; } .pdf-meta { display:block !important; } .photo-preview.visible { display:block !important; max-height:360px; page-break-inside:avoid; } }
     .theme-toggle { width:43px; height:43px; border:1px solid var(--line); border-radius:14px; background:var(--surface-2); color:var(--text); font-size:20px; box-shadow:inset 0 1px 1px #ffffff33,0 5px 0 #07100d55; }
     .prep-notes { margin-top:12px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; color:var(--muted); font-size:12px; }
@@ -298,6 +305,7 @@
     <div class="total" id="total">0 тг</div><div class="subtle">с учетом скидки, НДС и доставки</div>
     <div class="result-grid"><div class="metric"><small>Площадь</small><b id="outArea">—</b></div><div class="metric"><small>Панели</small><b id="outPanels">—</b></div><div class="metric"><small>Соединительный профиль</small><b id="outJoin">—</b></div><div class="metric"><small>Завершающий профиль</small><b id="outEnd">—</b></div><div class="metric"><small>Клей</small><b id="outGlue">—</b></div><div class="metric"><small>Окна / двери</small><b id="outOpenings">—</b></div></div>
     <div id="panelPrintPreview" class="panel-print-preview" aria-label="Превью панели для PDF"></div><div id="pdfPhotoSection" class="hidden"><b>Фото объекта</b><br><img id="pdfPhotoImage" class="photo-preview visible" alt="Фото объекта"></div><div id="pdfDetails" class="subtle"></div><div id="breakdown" class="subtle"></div><div id="prepNotes" class="prep-notes"></div><div id="minWarning"></div><div class="pdf-meta"><div id="pdfContext"></div><b>Срок действия предложения: 3 дня</b><div class="pdf-contact">Сайт: forone.kz · Email: forone.kz@yandex.kz<br>Алматы: +7 708 911 4298 · Астана: +7 701 006 5468</div></div>
+    <div id="screenPreviewTable" class="screen-preview-table" aria-label="Таблица предварительного расчёта"></div>
     <div class="actions"><button class="btn" id="copyBtn">Скопировать расчет</button><button class="btn secondary" id="whatsappBtn">Отправить в WhatsApp</button><button class="btn secondary" id="invoiceBtn" style="display:none">Выставить счет</button><button class="btn secondary" id="printBtn">Сохранить PDF</button></div>
   </section>
   <button class="release-btn" id="releaseBtn" type="button">🚀 Подготовка к релизу</button><footer>Предварительный расчет. Точная стоимость — после замера.<br><small>Версия 2.0 (09.11.2026)</small></footer>
@@ -564,6 +572,8 @@ function renderProposal(result){
   if(result.delivery) rows.push(['Доставка','Доставка',1,'усл',result.delivery]);
   const body=rows.map((row,i)=>{const amount=Number(row[2]||0)*Number(row[4]||0); const withVat=amount*(1+vatRate/100); return `<tr><td>${i+1}</td><td>${proposalEscape(row[1])}</td><td>${Math.round(row[2]).toLocaleString('ru-RU')}</td><td>${proposalEscape(row[3])}</td><td>${Math.round(row[4]).toLocaleString('ru-RU')}</td><td>${Math.round(amount).toLocaleString('ru-RU')}</td><td>${Math.round(Number(row[4]||0)*(1+vatRate/100)).toLocaleString('ru-RU')}</td><td>${Math.round(withVat).toLocaleString('ru-RU')}</td></tr>`;}).join('');
   const tableTotal=rows.reduce((sum,row)=>sum+Number(row[2]||0)*Number(row[4]||0),0);
+  const screenBody=rows.map((row,i)=>{const amount=Number(row[2]||0)*Number(row[4]||0); return `<tr><td>${i+1}</td><td>${proposalEscape(row[1])}</td><td>${Math.round(row[2]).toLocaleString('ru-RU')}</td><td>${proposalEscape(row[3])}</td><td>${Math.round(amount).toLocaleString('ru-RU')} тг</td></tr>`;}).join('');
+  $('screenPreviewTable').innerHTML=`<table><thead><tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед. изм.</th><th>Сумма</th></tr></thead><tbody>${screenBody}<tr class="screen-preview-total"><td colspan="4">Итого</td><td>${Math.round(tableTotal*(1+vatRate/100)).toLocaleString('ru-RU')} тг</td></tr></tbody></table>`;
   $('proposalTableOverlay').innerHTML=`<h3>Техническая спецификация товара</h3><div class="proposal-subtitle">Бамбуковые стеновые панели</div><table class="proposal-table"><thead><tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед. изм</th><th>Цена</th><th>Сумма</th><th>Цена с НДС</th><th>Сумма с НДС</th></tr></thead><tbody>${body}<tr class="proposal-total"><td colspan="5">Итого</td><td>${Math.round(tableTotal).toLocaleString('ru-RU')}</td><td></td><td>${Math.round(tableTotal*(1+vatRate/100)).toLocaleString('ru-RU')}</td></tr><tr class="proposal-note"><td colspan="8">Общий итог (материалы, монтажные работы, доставка и дополнительные услуги)</td></tr></tbody></table>`;
   $('proposalProduct3Left').innerHTML=proposalProductHtml(panel,'Панель'); $('proposalProduct3Right').innerHTML=proposalProductHtml(louver||panel,'Панель');
   $('proposalProduct4Left').innerHTML=proposalProductHtml(panel,'Панель'); $('proposalProduct4Right').innerHTML=proposalProductHtml(louver||panel,'Панель');
