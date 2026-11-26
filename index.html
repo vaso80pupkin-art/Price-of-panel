@@ -209,7 +209,7 @@
       html, body { width:210mm; margin:0 !important; padding:0 !important; }
       body > *:not(#proposalPrint) { display:none !important; }
       #proposalPrint { display:block !important; width:210mm; }
-      .proposal-page { position:relative; width:210mm; height:297mm; overflow:hidden; page-break-after:always; background-repeat:no-repeat; background-position:center; background-size:100% 100%; }
+      .proposal-page { position:relative; width:210mm; height:297mm; overflow:hidden; page-break-after:always; background-repeat:no-repeat; background-position:center; background-size:100% 100%; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
       .proposal-page:last-child { page-break-after:auto; }
       .proposal-table-overlay { position:absolute; left:0; top:13.3%; width:100%; height:90%; padding:4mm 3mm; background:rgba(255,255,255,.98); font-family:Arial,sans-serif; color:#111; font-size:7px; }
       .proposal-table-overlay h3 { margin:0 0 2mm; text-align:center; font:bold 10px Georgia,serif; }
@@ -233,15 +233,17 @@
       .proposal-product .proposal-swatch.light { background:linear-gradient(135deg,#e8e6df,#bfc0b5 45%,#f8f7f1); }
       .proposal-product .proposal-swatch.custom { background-size:cover; background-position:center; }
       .proposal-customer { position:absolute; left:8%; right:8%; top:69%; font:8px Arial,sans-serif; color:#111; text-align:left; }
+      .proposal-catalog-grid { position:absolute; left:7mm; right:27mm; top:47mm; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:87mm 87mm; gap:8mm 7mm; }
+      .proposal-catalog-card { width:100%; height:87mm; overflow:hidden; border-radius:5mm; background:#fff; box-shadow:0 0 1mm rgba(0,0,0,.18); }
+      .proposal-catalog-card img { display:block; width:100%; height:100%; object-fit:cover; border-radius:5mm; }
     }
 
     @media print {
       .proposal-page { background-color:#fff !important; }
-      .proposal-page:nth-child(1) { background-image:url('assets/proposal/Blanki_1.png') !important; }
-      .proposal-page:nth-child(2) { background-image:url('assets/proposal/Blanki_2.png') !important; }
-      .proposal-page:nth-child(3) { background-image:url('assets/proposal/Blanki_3.png') !important; }
-      .proposal-page:nth-child(4) { background-image:url('assets/proposal/Blanki_4.png') !important; }
-      .proposal-page:nth-child(5), .proposal-page:nth-child(6) { background-image:none !important; }
+      .proposal-cover-page { background-image:url('assets/proposal/Blanki_1.png') !important; }
+      .proposal-table-page, .proposal-catalog-page { background-image:url('assets/proposal/Blanki_2.png') !important; }
+      .proposal-trust-page { background-image:url('assets/proposal/Blanki_3.png') !important; }
+      .proposal-cert-page { background-image:url('assets/proposal/Blanki_4.png') !important; }
       .proposal-page2-footer { display:none !important; }
       .proposal-product .proposal-swatch { background:linear-gradient(135deg,#c8d2c8,#f2f2f2 45%,#8d9b8b) !important; }
       .proposal-product .proposal-swatch.dark { background:linear-gradient(135deg,#25180f,#6d4627 48%,#2a1b12) !important; }
@@ -320,24 +322,13 @@
 
 
 <div id="proposalPrint" class="proposal-print" aria-hidden="true">
-  <div class="proposal-page" style="background-image:url('assets/proposal/Blanki_1.png')"></div>
-  <div class="proposal-page" style="background-image:url('assets/proposal/Blanki_2.png')">
+  <div class="proposal-page proposal-cover-page" style="background-image:url('assets/proposal/Blanki_1.png')"></div>
+  <div class="proposal-page proposal-table-page" style="background-image:url('assets/proposal/Blanki_2.png')">
     <div id="proposalTableOverlay" class="proposal-table-overlay"></div><div class="proposal-page2-footer"></div>
   </div>
-  <div class="proposal-page" style="background-image:url('assets/proposal/Blanki_3.png')">
-    <div class="proposal-product-cover"></div>
-    <div id="proposalProduct3Left" class="proposal-product left"></div>
-    <div id="proposalProduct3Right" class="proposal-product right"></div>
-    <div id="proposalCustomer3" class="proposal-customer"></div>
-  </div>
-  <div class="proposal-page" style="background-image:url('assets/proposal/Blanki_4.png')">
-    <div class="proposal-product-cover"></div>
-    <div id="proposalProduct4Left" class="proposal-product left"></div>
-    <div id="proposalProduct4Right" class="proposal-product right"></div>
-    <div id="proposalCustomer4" class="proposal-customer"></div>
-  </div>
-  <div class="proposal-page"></div>
-  <div class="proposal-page"></div>
+  <div id="proposalCatalogPages"></div>
+  <div class="proposal-page proposal-trust-page" style="background-image:url('assets/proposal/Blanki_3.png')"></div>
+  <div class="proposal-page proposal-cert-page" style="background-image:url('assets/proposal/Blanki_4.png')"></div>
 </div>
 <div id="modalRoot" class="hidden"></div>
 <script>
@@ -485,7 +476,10 @@ function shadeFor(article) {
 const PANEL_ROWS = [
  ['H006-H',50000,35000],['H198-Y',55000,38500],['H003-H',50000,35000],['K01-194N',50000,35000],['K01-204N',50000,35000],['K01-203N',50000,35000],['K01-174X',50000,35000],['K01-176X',50000,35000],['M/P-089R',65000,45500],['H127-PP2',65000,45500],['H234-YP',55000,38500],['H072-YP',55000,38500],['H205-YP',55000,38500],['K01-187N',50000,35000],['K01-17N',50000,35000],['K01-135X',50000,35000],['K01-136X',50000,35000],['H098-F',55000,38500],['H093-F',55000,38500],['K01-38M',55000,38500],['K01-53N',50000,35000],['H149-PP1',55000,38500],['K01-03-22X',50000,35000],['H241-YP',55000,38500],['K01-54H',50000,35000],['M/P-001U',55000,38500],['K01-18N',50000,35000],['M/P-065C',65000,45500],['M/P-093R',65000,45500],['M/P-092R',65000,45500],['254M',55000,38500],['M/Q-96V',65000,45500],['M/Q-95V',65000,45500],['M/P-100Q',55000,38500],['M/H-271Y',55000,38500],['M/H-270Y',55000,38500],['K01-110X',50000,35000],['K01-171X',50000,35000],['H236-YP',55000,38500],['M/H-215Y',55000,38500],['M/K01-HM005R',65000,45500],['K01-62H',50000,35000],['K01-63H',50000,35000],['K01-120X',50000,35000],['K01-127X',50000,35000],['K01-124X',50000,35000],['K01-133X',50000,35000],['QK098X',50000,35000],['QK099X',55000,38500],['K01-277A',55000,38500],['K01-140X',50000,35000],['K01-206N',50000,35000],['K01-212H',50000,35000],['K01-247N',55000,38500],['M/K02-043T',55000,38500],['M/P-028K',65000,45500],['M/Q-105A',65000,45500]
  ];let PANELS = PANEL_ROWS.map(([article, retail, partner]) => { const материал = materialFor(article); return { артикул: article, название: article === 'H006-H' ? 'БП Серам Дерево' : `БП ${материал}`, материал, оттенок: shadeFor(article), розница: retail, партнер: partner }; });
-let CUSTOM_PANELS=[]; try{CUSTOM_PANELS=JSON.parse(localStorage.getItem('customBambooPanels')||'[]')||[];}catch(e){CUSTOM_PANELS=[];} PANELS=[...PANELS,...CUSTOM_PANELS];
+ let CUSTOM_PANELS=[]; try{CUSTOM_PANELS=JSON.parse(localStorage.getItem('customBambooPanels')||'[]')||[];}catch(e){CUSTOM_PANELS=[];} PANELS=[...PANELS,...CUSTOM_PANELS];
+ const PANEL_CARD_FILES=new Set(['H003-H.png','H006-H.png','H072-YP.png','H091-Y.png','H093-F.png','H098-F.png','H127-PP2.png','H149-PP1.png','H198-Y.png','H205-YP.png','H234-YP.png','H236-YP.png','H241-YP.png','K01-03-22X.png','K01-110X.png','K01-120X.png','K01-124X.png','K01-127X.png','K01-133X.png','K01-135X.png','K01-136X.png','K01-140X.png','K01-171X.png','K01-174X.png','K01-176X.png','K01-17N.png','K01-187N.png','K01-18N.png','K01-194N.png','K01-203N.png','K01-204N.png','K01-206N.png','K01-212H.png','K01-247N.png','K01-254M.png','K01-38M.png','K01-53H.png','K01-54H.png','K01-62H.png','K01-63H.png','M-H-215Y.png','M-H-270Y.png','M-H-271Y.png','M-K01-HM005R.png','M-P-001U.png','M-P-065C.png','M-P-089R.png','M-P-092R.png','M-P-093R.png','M-Q-95V.png','M-Q-96V.png','M-P-100Q.png','QK098X.png','QK099X.png']);
+ const PANEL_CARD_ALIASES={ '254M':'K01-254M.png', 'K01-53N':'K01-53H.png' };
+ function panelCardPath(panel){ const article=String(panel?.артикул||'').trim(); const file=PANEL_CARD_ALIASES[article]||article.replaceAll('/','-')+'.png'; if(PANEL_CARD_FILES.has(file))return `assets/panels/cards/${file}`; return panel?.фото||''; }
 
 const LOUVERS = [
  ['140BLB K01-17N',9000,6300],['160GS K01-17N',10000,7000],['150XCC K01-38M',10000,7000],['160GS H006-H',10000,7000],['150XCC H198-Y',10000,7000],['150XCC K01-204N',8000,5600],['90WYCC K01-53N',8000,5600],['150XCC K01-03-22X',10000,7000],['150SXWGS H003-H',10000,7000],['150SXWGS K01-203N',10000,7000],['139XGS K01-194N',10000,7000],['150XCC K01-194N',10000,7000],['139XGS K01-110X',9000,6300],['139XGS K01-171X',9000,6300],['206SXB H093-F',13000,9100],['206SXB H098-F',13000,9100],['226YHB H205-YP',15000,10500],['226YHB H234-YP',15000,10500],['140BLB K01-187N',10000,7000],['140BLB K01-18N',10000,7000],['140BLB K01-54H',8000,5600],['90WYCC H241-YP',10000,7000],['206SXB 254M',15000,10500],['140BLB K01-136X',9000,6300],['128CHBSIZE K01-135X',8000,5600],['160GS H003-H',10000,7000],['160SXZHGS M/H-271Y',12000,8400],['139XGS M/H-270Y',12000,8400],['128CHB H236-YP',15000,10500],['180ZSB K01-62H',12000,8400],['196ZHCCB K01-63H',12000,8400],['150XCC K01-206N',10000,7000],['150XCC K01-127X',10000,7000],['150XCC K01-124X',10000,7000],['150XCC K01-133X',10000,7000],['150SXWGS H006-H',10000,7000],['90WYCC K01-212H',10000,7000],['90WYCC K01-120X',10000,7000],['120BYB K01-247N',13000,9100]
@@ -581,10 +575,26 @@ function renderProposal(result){
   const screenBody=rows.map((row,i)=>{const amount=Number(row[2]||0)*Number(row[4]||0); return `<tr><td>${i+1}</td><td>${proposalEscape(row[1])}</td><td>${Math.round(row[2]).toLocaleString('ru-RU')}</td><td>${proposalEscape(row[3])}</td><td>${Math.round(amount).toLocaleString('ru-RU')} тг</td></tr>`;}).join('');
   $('screenPreviewTable').innerHTML=`<table><thead><tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед. изм.</th><th>Сумма</th></tr></thead><tbody>${screenBody}<tr class="screen-preview-total"><td colspan="4">Итого</td><td>${Math.round(tableTotal*(1+vatRate/100)).toLocaleString('ru-RU')} тг</td></tr></tbody></table>`;
   $('proposalTableOverlay').innerHTML=`<h3>Техническая спецификация товара</h3><div class="proposal-subtitle">Бамбуковые стеновые панели</div><table class="proposal-table"><thead><tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед. изм</th><th>Цена</th><th>Сумма</th><th>Цена с НДС</th><th>Сумма с НДС</th></tr></thead><tbody>${body}<tr class="proposal-total"><td colspan="5">Итого</td><td>${Math.round(tableTotal).toLocaleString('ru-RU')}</td><td></td><td>${Math.round(tableTotal*(1+vatRate/100)).toLocaleString('ru-RU')}</td></tr><tr class="proposal-note"><td colspan="8">Общий итог (материалы, монтажные работы, доставка и дополнительные услуги)</td></tr></tbody></table>`;
-  $('proposalProduct3Left').innerHTML=proposalProductHtml(panel,'Панель'); $('proposalProduct3Right').innerHTML=proposalProductHtml(louver||panel,'Панель');
-  $('proposalProduct4Left').innerHTML=proposalProductHtml(panel,'Панель'); $('proposalProduct4Right').innerHTML=proposalProductHtml(louver||panel,'Панель');
-  const customer=`Клиент: ${proposalEscape($('clientName').value||'Не указан')}<br>Телефон: ${proposalEscape($('clientPhone').value||'—')}<br>Дата: ${new Date().toLocaleDateString('ru-RU')}`;
-  $('proposalCustomer3').innerHTML=customer; $('proposalCustomer4').innerHTML=customer;
+  renderProposalCatalog();
+}
+
+function proposalCatalogItems(){
+  const selected=PANELS[Number($('panelSelect').value)]||PANELS[0];
+  const source=Array.isArray(window.proposalPanels)&&window.proposalPanels.length?window.proposalPanels:[selected];
+  return source.filter(Boolean).filter((item,index,list)=>list.findIndex(other=>other.артикул===item.артикул)===index);
+}
+function proposalCatalogCardHtml(panel){
+  const src=panelCardPath(panel); const article=panel?.артикул||'Панель';
+  if(src)return `<div class="proposal-catalog-card"><img src="${proposalEscape(src)}" alt="${proposalEscape(article)}"></div>`;
+  return `<div class="proposal-catalog-card" style="display:flex;align-items:center;justify-content:center;font:bold 18px Arial;color:#14733e">${proposalEscape(article)}</div>`;
+}
+function renderProposalCatalog(){
+  const items=proposalCatalogItems(); const pages=[];
+  for(let i=0;i<items.length;i+=4){
+    const cards=items.slice(i,i+4).map(proposalCatalogCardHtml).join('');
+    pages.push(`<div class="proposal-page proposal-catalog-page"><div class="proposal-catalog-grid">${cards}</div></div>`);
+  }
+  $('proposalCatalogPages').innerHTML=pages.join('');
 }
 
 function save(){ try{ const data={}; document.querySelectorAll('input,select,textarea').forEach(el=>{if(el.id)data[el.id]=el.type==='checkbox'?el.checked:el.value;}); localStorage.setItem('bambooCalculator',JSON.stringify(data)); }catch(e){} }
