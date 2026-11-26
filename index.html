@@ -237,13 +237,12 @@
 
     @media print {
       .proposal-page { background-color:#fff !important; }
-      .proposal-page:nth-child(1) { background-image:url('assets/proposal/page-1.png') !important; }
-      .proposal-page:nth-child(2) { background-image:url('assets/proposal/page-2.png') !important; }
-      .proposal-page:nth-child(3) { background-image:url('assets/proposal/page-3.png') !important; }
-      .proposal-page:nth-child(4) { background-image:url('assets/proposal/page-4.png') !important; }
-      .proposal-page:nth-child(5) { background-image:url('assets/proposal/page-5.png') !important; }
-      .proposal-page:nth-child(6) { background-image:url('assets/proposal/page-6.png') !important; }
-      .proposal-page2-footer { position:absolute; left:0; right:0; bottom:0; height:8.45%; background:url('assets/proposal/page-2-footer.png') center/100% 100% no-repeat !important; }
+      .proposal-page:nth-child(1) { background-image:url('assets/proposal/Blanki_1.png') !important; }
+      .proposal-page:nth-child(2) { background-image:url('assets/proposal/Blanki_2.png') !important; }
+      .proposal-page:nth-child(3) { background-image:url('assets/proposal/Blanki_3.png') !important; }
+      .proposal-page:nth-child(4) { background-image:url('assets/proposal/Blanki_4.png') !important; }
+      .proposal-page:nth-child(5), .proposal-page:nth-child(6) { background-image:none !important; }
+      .proposal-page2-footer { display:none !important; }
       .proposal-product .proposal-swatch { background:linear-gradient(135deg,#c8d2c8,#f2f2f2 45%,#8d9b8b) !important; }
       .proposal-product .proposal-swatch.dark { background:linear-gradient(135deg,#25180f,#6d4627 48%,#2a1b12) !important; }
       .proposal-product .proposal-swatch.light { background:linear-gradient(135deg,#e8e6df,#bfc0b5 45%,#f8f7f1) !important; }
@@ -321,24 +320,24 @@
 
 
 <div id="proposalPrint" class="proposal-print" aria-hidden="true">
-  <div class="proposal-page" style="background-image:url('assets/proposal/page-1.png')"></div>
-  <div class="proposal-page" style="background-image:url('assets/proposal/page-2.png')">
+  <div class="proposal-page" style="background-image:url('assets/proposal/Blanki_1.png')"></div>
+  <div class="proposal-page" style="background-image:url('assets/proposal/Blanki_2.png')">
     <div id="proposalTableOverlay" class="proposal-table-overlay"></div><div class="proposal-page2-footer"></div>
   </div>
-  <div class="proposal-page" style="background-image:url('assets/proposal/page-3.png')">
+  <div class="proposal-page" style="background-image:url('assets/proposal/Blanki_3.png')">
     <div class="proposal-product-cover"></div>
     <div id="proposalProduct3Left" class="proposal-product left"></div>
     <div id="proposalProduct3Right" class="proposal-product right"></div>
     <div id="proposalCustomer3" class="proposal-customer"></div>
   </div>
-  <div class="proposal-page" style="background-image:url('assets/proposal/page-4.png')">
+  <div class="proposal-page" style="background-image:url('assets/proposal/Blanki_4.png')">
     <div class="proposal-product-cover"></div>
     <div id="proposalProduct4Left" class="proposal-product left"></div>
     <div id="proposalProduct4Right" class="proposal-product right"></div>
     <div id="proposalCustomer4" class="proposal-customer"></div>
   </div>
-  <div class="proposal-page" style="background-image:url('assets/proposal/page-5.png')"></div>
-  <div class="proposal-page" style="background-image:url('assets/proposal/page-6.png')"></div>
+  <div class="proposal-page"></div>
+  <div class="proposal-page"></div>
 </div>
 <div id="modalRoot" class="hidden"></div>
 <script>
