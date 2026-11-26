@@ -188,7 +188,54 @@
 
     @media print { @page { size:A4; margin:10mm; } *,body,body.light-theme { color:#111 !important; background:#fff !important; box-shadow:none !important; text-shadow:none !important; } body { min-width:0; font-size:10px; line-height:1.25; } .app { max-width:none; padding:0; } header { margin-bottom:6px; } .app-logo { width:90px !important; min-height:0; } .card { background:#fff !important; border:1px solid #bbb !important; page-break-inside:avoid; border-radius:8px; padding:8px; margin:5px 0; } .app > section:not(.result), .app > .two-col, .release-btn, .sticky-total, .actions, .theme-toggle, .settings-btn, .header-mark, .manager-select, footer { display:none !important; } .result { display:block !important; page-break-inside:avoid; } .result-grid { gap:4px; margin:6px 0; } .metric { padding:5px; } .metric b { font-size:12px; } .total { font-size:24px; } .pdf-meta { margin-top:7px; padding-top:6px; } .panel-print-preview { height:24px; margin:5px 0; } .photo-preview.visible { max-height:180px; display:block !important; } .subtle,.hint,.metric small { color:#444 !important; } .total,.price,.eyebrow { color:#111 !important; }
     @media (min-width:650px) { .app { padding-top:30px; } .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:start; } .two-col .card { margin:0 0 12px; } }
-  </style>
+
+    .proposal-print { display:none; }
+    @media print {
+      @page { size:A4 portrait; margin:0; }
+      html, body { width:210mm; margin:0 !important; padding:0 !important; }
+      body > *:not(#proposalPrint) { display:none !important; }
+      #proposalPrint { display:block !important; width:210mm; }
+      .proposal-page { position:relative; width:210mm; height:297mm; overflow:hidden; page-break-after:always; background-repeat:no-repeat; background-position:center; background-size:100% 100%; }
+      .proposal-page:last-child { page-break-after:auto; }
+      .proposal-table-overlay { position:absolute; left:0; top:13.3%; width:100%; height:90%; padding:4mm 3mm; background:rgba(255,255,255,.98); font-family:Arial,sans-serif; color:#111; font-size:7px; }
+      .proposal-table-overlay h3 { margin:0 0 2mm; text-align:center; font:bold 10px Georgia,serif; }
+      .proposal-table-overlay .proposal-subtitle { text-align:center; font:bold italic 8px Georgia,serif; margin-bottom:2mm; }
+      .proposal-table { width:100%; border-collapse:collapse; table-layout:fixed; }
+      .proposal-table th,.proposal-table td { border:.3px solid #606060; padding:1.2px 1.5px; line-height:1.12; vertical-align:middle; }
+      .proposal-table th { background:#d8edcf; font-weight:700; text-align:center; }
+      .proposal-table td:nth-child(1) { width:4%; text-align:center; }
+      .proposal-table td:nth-child(2) { width:48%; }
+      .proposal-table td:nth-child(3),.proposal-table td:nth-child(5),.proposal-table td:nth-child(6),.proposal-table td:nth-child(7),.proposal-table td:nth-child(8) { text-align:right; }
+      .proposal-table td:nth-child(4) { text-align:center; width:7%; }
+      .proposal-table .proposal-total td { background:#d8edcf; font-weight:700; }
+      .proposal-table .proposal-note td { background:#fff; font-style:italic; text-align:left; }
+      .proposal-product-cover { position:absolute; left:0; right:0; top:11%; height:77%; background:rgba(255,255,255,.97); }
+      .proposal-product { position:absolute; top:14%; width:43%; height:49%; font-family:Arial,sans-serif; color:#111; text-align:center; }
+      .proposal-product.left { left:4%; } .proposal-product.right { right:4%; }
+      .proposal-product .proposal-product-title { font-weight:700; font-size:9px; margin-bottom:2px; }
+      .proposal-product .proposal-product-meta { font-size:8px; line-height:1.25; min-height:30px; }
+      .proposal-product .proposal-swatch { width:100%; height:70%; margin-top:5px; border-radius:4mm; border:1px solid #aaa; background:linear-gradient(135deg,#c8d2c8,#f2f2f2 45%,#8d9b8b); }
+      .proposal-product .proposal-swatch.dark { background:linear-gradient(135deg,#25180f,#6d4627 48%,#2a1b12); }
+      .proposal-product .proposal-swatch.light { background:linear-gradient(135deg,#e8e6df,#bfc0b5 45%,#f8f7f1); }
+      .proposal-product .proposal-swatch.custom { background-size:cover; background-position:center; }
+      .proposal-customer { position:absolute; left:8%; right:8%; top:69%; font:8px Arial,sans-serif; color:#111; text-align:left; }
+    }
+
+    @media print {
+      .proposal-page { background-color:#fff !important; }
+      .proposal-page:nth-child(1) { background-image:url('assets/proposal/page-1.png') !important; }
+      .proposal-page:nth-child(2) { background-image:url('assets/proposal/page-2.png') !important; }
+      .proposal-page:nth-child(3) { background-image:url('assets/proposal/page-3.png') !important; }
+      .proposal-page:nth-child(4) { background-image:url('assets/proposal/page-4.png') !important; }
+      .proposal-page:nth-child(5) { background-image:url('assets/proposal/page-5.png') !important; }
+      .proposal-page:nth-child(6) { background-image:url('assets/proposal/page-6.png') !important; }
+      .proposal-page2-footer { position:absolute; left:0; right:0; bottom:0; height:8.45%; background:url('assets/proposal/page-2-footer.png') center/100% 100% no-repeat !important; }
+      .proposal-product .proposal-swatch { background:linear-gradient(135deg,#c8d2c8,#f2f2f2 45%,#8d9b8b) !important; }
+      .proposal-product .proposal-swatch.dark { background:linear-gradient(135deg,#25180f,#6d4627 48%,#2a1b12) !important; }
+      .proposal-product .proposal-swatch.light { background:linear-gradient(135deg,#e8e6df,#bfc0b5 45%,#f8f7f1) !important; }
+      .proposal-product .proposal-swatch.custom { background-size:cover !important; background-position:center !important; }
+    }
+</style>
 </head>
 <body>
 <div class="app">
@@ -257,6 +304,27 @@
 <div class="sticky-total"><small>Итоговая сумма</small><strong id="stickyTotal">0 тг</strong></div>
 </div>
 
+
+<div id="proposalPrint" class="proposal-print" aria-hidden="true">
+  <div class="proposal-page" style="background-image:url('assets/proposal/page-1.png')"></div>
+  <div class="proposal-page" style="background-image:url('assets/proposal/page-2.png')">
+    <div id="proposalTableOverlay" class="proposal-table-overlay"></div><div class="proposal-page2-footer"></div>
+  </div>
+  <div class="proposal-page" style="background-image:url('assets/proposal/page-3.png')">
+    <div class="proposal-product-cover"></div>
+    <div id="proposalProduct3Left" class="proposal-product left"></div>
+    <div id="proposalProduct3Right" class="proposal-product right"></div>
+    <div id="proposalCustomer3" class="proposal-customer"></div>
+  </div>
+  <div class="proposal-page" style="background-image:url('assets/proposal/page-4.png')">
+    <div class="proposal-product-cover"></div>
+    <div id="proposalProduct4Left" class="proposal-product left"></div>
+    <div id="proposalProduct4Right" class="proposal-product right"></div>
+    <div id="proposalCustomer4" class="proposal-customer"></div>
+  </div>
+  <div class="proposal-page" style="background-image:url('assets/proposal/page-5.png')"></div>
+  <div class="proposal-page" style="background-image:url('assets/proposal/page-6.png')"></div>
+</div>
 <div id="modalRoot" class="hidden"></div>
 <script>
 'use strict';
@@ -469,8 +537,40 @@ function calculate(){
   let materials=panels*panelPrice+autoJoin*price(PRICES.joining)+autoFinish*price(PRICES.finishing)+glue*price(PRICES.glue);
   if($('innerCorner').checked)materials+=price(PRICES.innerCorner); if($('outerCorner').checked)materials+=price(PRICES.outerCorner); if($('lProfile').checked)materials+=price(PRICES.lProfile); const selectedLouverIndex=$('louverSelect').value; if(selectedLouverIndex!=='' && LOUVERS[Number(selectedLouverIndex)])materials+=(autoMaterials?autoLouvers:panels)*price(LOUVERS[Number(selectedLouverIndex)]);
   const services=serviceTotal(area,num('windows'),num('doors')); const subtotal=materials+services; const discount=subtotal*num('discount')/100; const vat=(subtotal-discount)*num('vat')/100; const delivery=num('delivery'); const total=subtotal-discount+vat+delivery;
-  $('outArea').textContent=area.toFixed(2)+' м²'; $('discountWarning').classList.toggle('visible',num('discount')>15); $('outPanels').textContent=panels+' шт.'; $('outJoin').textContent=autoJoin+' шт.'; $('outEnd').textContent=autoFinish+' шт.'; $('outGlue').textContent=glue+' шт.'; $('outOpenings').textContent=`${num('windows')} / ${num('doors')}`; $('total').textContent=money(total); $('stickyTotal').textContent=money(total); updatePrepNotes(); $('breakdown').innerHTML=`Материалы: <b>${money(materials)}</b> · Монтаж: <b>${money(services)}</b><br>${autoMaterials?`Авто-луверы: <b>${autoLouvers} шт.</b> · Авто-профили: <b>${autoJoin+autoFinish} шт.</b><br>`:''}Скидка: <b>−${money(discount)}</b> · НДС: <b>${money(vat)}</b> · Доставка: <b>${money(delivery)}</b>`; $('minWarning').innerHTML=total<50000?'<div class="warning">Итог ниже минимальной суммы заказа — 50 000 тг.</div>':'<div class="ok" style="margin-top:12px">Минимальная сумма заказа соблюдена.</div>'; $('resultStatus').textContent='расчет обновлен'; $('pdfContext').innerHTML=`<b>Дата:</b> ${new Date().toLocaleDateString('ru-RU')} · <b>Менеджер:</b> ${$('managerSelect').value}<br><b>Клиент:</b> ${$('clientName').value||'Не указан'} · <b>Статус:</b> ${$('clientStatus').value}`; const panelUnit=panelPrice; $('pdfDetails').innerHTML=`<b>Детализация:</b><br>Панель ${selectedPanel.артикул}: ${panels} x ${money(panelUnit)} = ${money(panels*panelUnit)}<br>Соединительный профиль: ${autoJoin} x ${money(price(PRICES.joining))} = ${money(autoJoin*price(PRICES.joining))}<br>Завершающий профиль: ${autoFinish} x ${money(price(PRICES.finishing))} = ${money(autoFinish*price(PRICES.finishing))}<br>Клей: ${glue} x ${money(price(PRICES.glue))} = ${money(glue*price(PRICES.glue))}`; $('panelPrintPreview').style.background=selectedPanel.фото?`url(${selectedPanel.фото}) center/cover no-repeat`:'linear-gradient(110deg,#b87d54,#e1b581 42%,#6e4437 75%,#d09b6c)'; save(); return {area,panels,joining:autoJoin,finishing:autoFinish,glue,autoLouvers,materials,services,discount,vat,delivery,total};
+  $('outArea').textContent=area.toFixed(2)+' м²'; $('discountWarning').classList.toggle('visible',num('discount')>15); $('outPanels').textContent=panels+' шт.'; $('outJoin').textContent=autoJoin+' шт.'; $('outEnd').textContent=autoFinish+' шт.'; $('outGlue').textContent=glue+' шт.'; $('outOpenings').textContent=`${num('windows')} / ${num('doors')}`; $('total').textContent=money(total); $('stickyTotal').textContent=money(total); updatePrepNotes(); $('breakdown').innerHTML=`Материалы: <b>${money(materials)}</b> · Монтаж: <b>${money(services)}</b><br>${autoMaterials?`Авто-луверы: <b>${autoLouvers} шт.</b> · Авто-профили: <b>${autoJoin+autoFinish} шт.</b><br>`:''}Скидка: <b>−${money(discount)}</b> · НДС: <b>${money(vat)}</b> · Доставка: <b>${money(delivery)}</b>`; $('minWarning').innerHTML=total<50000?'<div class="warning">Итог ниже минимальной суммы заказа — 50 000 тг.</div>':'<div class="ok" style="margin-top:12px">Минимальная сумма заказа соблюдена.</div>'; $('resultStatus').textContent='расчет обновлен'; $('pdfContext').innerHTML=`<b>Дата:</b> ${new Date().toLocaleDateString('ru-RU')} · <b>Менеджер:</b> ${$('managerSelect').value}<br><b>Клиент:</b> ${$('clientName').value||'Не указан'} · <b>Статус:</b> ${$('clientStatus').value}`; const panelUnit=panelPrice; $('pdfDetails').innerHTML=`<b>Детализация:</b><br>Панель ${selectedPanel.артикул}: ${panels} x ${money(panelUnit)} = ${money(panels*panelUnit)}<br>Соединительный профиль: ${autoJoin} x ${money(price(PRICES.joining))} = ${money(autoJoin*price(PRICES.joining))}<br>Завершающий профиль: ${autoFinish} x ${money(price(PRICES.finishing))} = ${money(autoFinish*price(PRICES.finishing))}<br>Клей: ${glue} x ${money(price(PRICES.glue))} = ${money(glue*price(PRICES.glue))}`; $('panelPrintPreview').style.background=selectedPanel.фото?`url(${selectedPanel.фото}) center/cover no-repeat`:'linear-gradient(110deg,#b87d54,#e1b581 42%,#6e4437 75%,#d09b6c)'; const result={area,panels,joining:autoJoin,finishing:autoFinish,glue,autoLouvers,materials,services,discount,vat,delivery,total}; renderProposal(result); save(); return result;
 }
+
+function proposalEscape(value){ return String(value??'').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function proposalProductHtml(item, fallbackLabel){
+  const panel=item||{}; const article=panel.артикул||fallbackLabel; const material=panel.материал||'Бамбук'; const shade=panel.оттенок||'Нейтральный';
+  const photo=panel.фото?`background-image:url(${JSON.stringify(panel.фото)})`:'';
+  const tone=shade==='Тёмный'?'dark':shade==='Светлый'?'light':'';
+  return `<div class="proposal-product-title">Модель: ${proposalEscape(article)}</div><div class="proposal-product-meta">Серия: ${proposalEscape(material)}<br>Размер: 1220*3000*5 мм<br>Материал: ВРС (бамбуково-полимерный композит)</div><div class="proposal-swatch ${tone}${panel.фото?' custom':''}" style="${photo}"></div>`;
+}
+function renderProposal(result){
+  const panel=PANELS[Number($('panelSelect').value)]||PANELS[0];
+  const selectedLouverIndex=$('louverSelect').value;
+  const louver=selectedLouverIndex!==''?LOUVERS[Number(selectedLouverIndex)]:null;
+  const vatRate=num('vat');
+  const rows=[
+    [panel?.артикул||'Панель',`${panel?.название||'Бамбуковая стеновая панель'} (${panel?.материал||'Бамбук'})`,result.panels,'шт',price(panel)],
+    ['Профиль соединительный','Профиль соединительный',result.joining,'шт',price(PRICES.joining)],
+    ['Профиль завершающий','Профиль завершающий',result.finishing,'шт',price(PRICES.finishing)],
+    ['Клей','Клей монтажный',result.glue,'шт',price(PRICES.glue)],
+  ];
+  if(louver) rows.push([louver[0],'Луверы / декоративные элементы',result.autoLouvers||result.panels,'шт',price(louver)]);
+  const serviceQty=result.area||0;
+  if(result.services) rows.push(['Монтаж','Монтажные работы',serviceQty,'м²',serviceQty?result.services/serviceQty:result.services]);
+  if(result.delivery) rows.push(['Доставка','Доставка',1,'усл',result.delivery]);
+  const body=rows.map((row,i)=>{const amount=Number(row[2]||0)*Number(row[4]||0); const withVat=amount*(1+vatRate/100); return `<tr><td>${i+1}</td><td>${proposalEscape(row[1])}</td><td>${Math.round(row[2]).toLocaleString('ru-RU')}</td><td>${proposalEscape(row[3])}</td><td>${Math.round(row[4]).toLocaleString('ru-RU')}</td><td>${Math.round(amount).toLocaleString('ru-RU')}</td><td>${Math.round(Number(row[4]||0)*(1+vatRate/100)).toLocaleString('ru-RU')}</td><td>${Math.round(withVat).toLocaleString('ru-RU')}</td></tr>`;}).join('');
+  const tableTotal=rows.reduce((sum,row)=>sum+Number(row[2]||0)*Number(row[4]||0),0);
+  $('proposalTableOverlay').innerHTML=`<h3>Техническая спецификация товара</h3><div class="proposal-subtitle">Бамбуковые стеновые панели</div><table class="proposal-table"><thead><tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед. изм</th><th>Цена</th><th>Сумма</th><th>Цена с НДС</th><th>Сумма с НДС</th></tr></thead><tbody>${body}<tr class="proposal-total"><td colspan="5">Итого</td><td>${Math.round(tableTotal).toLocaleString('ru-RU')}</td><td></td><td>${Math.round(tableTotal*(1+vatRate/100)).toLocaleString('ru-RU')}</td></tr><tr class="proposal-note"><td colspan="8">Общий итог (материалы, монтажные работы, доставка и дополнительные услуги)</td></tr></tbody></table>`;
+  $('proposalProduct3Left').innerHTML=proposalProductHtml(panel,'Панель'); $('proposalProduct3Right').innerHTML=proposalProductHtml(louver||panel,'Панель');
+  $('proposalProduct4Left').innerHTML=proposalProductHtml(panel,'Панель'); $('proposalProduct4Right').innerHTML=proposalProductHtml(louver||panel,'Панель');
+  const customer=`Клиент: ${proposalEscape($('clientName').value||'Не указан')}<br>Телефон: ${proposalEscape($('clientPhone').value||'—')}<br>Дата: ${new Date().toLocaleDateString('ru-RU')}`;
+  $('proposalCustomer3').innerHTML=customer; $('proposalCustomer4').innerHTML=customer;
+}
+
 function save(){ try{ const data={}; document.querySelectorAll('input,select,textarea').forEach(el=>{if(el.id)data[el.id]=el.type==='checkbox'?el.checked:el.value;}); localStorage.setItem('bambooCalculator',JSON.stringify(data)); }catch(e){} }
  function restore(){ let d={}; try{d=JSON.parse(localStorage.getItem('bambooCalculator')||'{}')||{};}catch(e){d={};} if(String(d.floorArea)==='20')d.floorArea=''; if(String(d.windowPerimeter)==='4.8')d.windowPerimeter=''; if(String(d.doorPerimeter)==='5.4')d.doorPerimeter=''; Object.entries(d).forEach(([id,v])=>{const el=$(id);if(!el)return; if(el.type==='checkbox')el.checked=v; else el.value=v;}); toggleMode(); updatePriceLabels(); updateRangeLabels(); }
 function updateRangeLabels(){ [['discount','%'],['waste','%'],['vat','%'],['delivery',' тг']].forEach(([id,s])=>$(id+'Out').textContent=(id==='delivery'?money(num(id)):num(id)+s)); }
@@ -521,7 +621,7 @@ function formatPhone(value){ const raw=String(value||''); const trimmed=raw.trim
 
 function applyTheme(theme){ const light=theme==='light'; document.body.classList.toggle('light-theme',light); $('themeToggle').textContent=light?'☀️':'🌙'; $('themeToggle').setAttribute('aria-label',light?'Включить темную тему':'Включить светлую тему'); try{localStorage.setItem('bambooTheme',light?'light':'dark');}catch(e){} }
 function initTheme(){ let theme='dark'; try{theme=localStorage.getItem('bambooTheme')||'dark';}catch(e){} applyTheme(theme); $('themeToggle').onclick=()=>applyTheme(document.body.classList.contains('light-theme')?'dark':'light'); }
- $('addWallBtn').onclick=addWall; $('managerSelect').value=localStorage.getItem('selectedManager')||'Менеджер 1'; $('managerSelect').onchange=()=>{localStorage.setItem('selectedManager',$('managerSelect').value);calculate();}; $('copyPhoneBtn').onclick=()=>{const phone=$('clientPhone').value;if(phone)navigator.clipboard?.writeText(phone).then(()=>openModal('Готово','Телефон скопирован.'));}; $('newClientBtn').onclick=()=>{ $('clientName').value='';$('clientPhone').value='';$('clientPhone2').value='';$('description').value='';$('clientStatus').value='Новый';$('panelSelect').selectedIndex=0;$('louverSelect').value='';document.querySelectorAll('[data-service]').forEach(x=>x.checked=false);$('innerCorner').checked=false;$('outerCorner').checked=false;$('lProfile').checked=false;$('led').checked=false;$('autoMaterials').checked=false;$('hasLift').checked=false;$('hiddenLouverDoor').checked=false;$('prepElectrician').checked=false;$('prepPlumber').checked=false;$('prepWalls').checked=false;$('liftHours').value='';$('radialAngles').value='';$('windows').value='';$('doors').value='';$('windowPerimeter').value='';$('doorPerimeter').value='';$('floorArea').value='';$('wallList').innerHTML='<div class="wall-row" data-wall-id="1"><div class="field"><label for="wallLength">Стена 1 · длина L, м</label><input id="wallLength" data-wall-length type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label for="wallHeight">Высота H, м</label><input id="wallHeight" data-wall-height type="number" min="0" step="0.01" placeholder="0"></div><div class="wall-actions"><button type="button" class="btn small secondary remove-wall hidden">×</button></div></div>';$('photoPreview').src='';$('photoPreview').classList.remove('visible');$('pdfPhotoImage').src='';$('pdfPhotoSection').classList.add('hidden');$('photoPdfTitle').classList.add('hidden');$('photoStatus').textContent='';document.querySelector('input[value="floor"]').checked=true;invoiceRequested=false;updateInvoiceButton();ensureWalls();$('wallList').querySelectorAll('input').forEach(input=>input.addEventListener('input',calculate));toggleMode();updatePriceLabels();save();calculate();}; ensureWalls(); $('standardWindowBtn').onclick=()=>{$('windows').value=1;$('windowPerimeter').value=4.8;calculate();}; $('standardDoorBtn').onclick=()=>{$('doors').value=1;$('doorPerimeter').value=5.4;calculate();}; $('calculateBtn').onclick=calculateAndSpeak; $('resetBtn').onclick=resetData; $('historyBtn').onclick=showHistory; $('invoiceBtn').onclick=showInvoice; updateInvoiceButton(); $('copyBtn').onclick=()=>{if(navigator.vibrate)navigator.vibrate(50); const text=buildClientText(calculate()); navigator.clipboard?.writeText(text).then(()=>openModal('Готово','Сообщение скопировано для WhatsApp.')).catch(()=>openModal('Текст расчета',text));}; $('whatsappBtn').onclick=sendWhatsApp; $('printBtn').onclick=()=>window.print();
+ $('addWallBtn').onclick=addWall; $('managerSelect').value=localStorage.getItem('selectedManager')||'Менеджер 1'; $('managerSelect').onchange=()=>{localStorage.setItem('selectedManager',$('managerSelect').value);calculate();}; $('copyPhoneBtn').onclick=()=>{const phone=$('clientPhone').value;if(phone)navigator.clipboard?.writeText(phone).then(()=>openModal('Готово','Телефон скопирован.'));}; $('newClientBtn').onclick=()=>{ $('clientName').value='';$('clientPhone').value='';$('clientPhone2').value='';$('description').value='';$('clientStatus').value='Новый';$('panelSelect').selectedIndex=0;$('louverSelect').value='';document.querySelectorAll('[data-service]').forEach(x=>x.checked=false);$('innerCorner').checked=false;$('outerCorner').checked=false;$('lProfile').checked=false;$('led').checked=false;$('autoMaterials').checked=false;$('hasLift').checked=false;$('hiddenLouverDoor').checked=false;$('prepElectrician').checked=false;$('prepPlumber').checked=false;$('prepWalls').checked=false;$('liftHours').value='';$('radialAngles').value='';$('windows').value='';$('doors').value='';$('windowPerimeter').value='';$('doorPerimeter').value='';$('floorArea').value='';$('wallList').innerHTML='<div class="wall-row" data-wall-id="1"><div class="field"><label for="wallLength">Стена 1 · длина L, м</label><input id="wallLength" data-wall-length type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label for="wallHeight">Высота H, м</label><input id="wallHeight" data-wall-height type="number" min="0" step="0.01" placeholder="0"></div><div class="wall-actions"><button type="button" class="btn small secondary remove-wall hidden">×</button></div></div>';$('photoPreview').src='';$('photoPreview').classList.remove('visible');$('pdfPhotoImage').src='';$('pdfPhotoSection').classList.add('hidden');$('photoPdfTitle').classList.add('hidden');$('photoStatus').textContent='';document.querySelector('input[value="floor"]').checked=true;invoiceRequested=false;updateInvoiceButton();ensureWalls();$('wallList').querySelectorAll('input').forEach(input=>input.addEventListener('input',calculate));toggleMode();updatePriceLabels();save();calculate();}; ensureWalls(); $('standardWindowBtn').onclick=()=>{$('windows').value=1;$('windowPerimeter').value=4.8;calculate();}; $('standardDoorBtn').onclick=()=>{$('doors').value=1;$('doorPerimeter').value=5.4;calculate();}; $('calculateBtn').onclick=calculateAndSpeak; $('resetBtn').onclick=resetData; $('historyBtn').onclick=showHistory; $('invoiceBtn').onclick=showInvoice; updateInvoiceButton(); $('copyBtn').onclick=()=>{if(navigator.vibrate)navigator.vibrate(50); const text=buildClientText(calculate()); navigator.clipboard?.writeText(text).then(()=>openModal('Готово','Сообщение скопировано для WhatsApp.')).catch(()=>openModal('Текст расчета',text));}; $('whatsappBtn').onclick=sendWhatsApp; $('printBtn').onclick=()=>{calculate();window.print();};
 $('fileInput').onchange=e=>{const file=e.target.files?.[0];if(!file)return;const name=file.name.toLowerCase();if(/\.(mp3|m4a|wav|aac|ogg)$/.test(name)||file.type.startsWith('audio/')){transcribeAudioFile(file);}else if(name.endsWith('.txt')||file.type==='text/plain'){const reader=new FileReader();reader.onload=()=>{$('description').value=String(reader.result||'');parseText();};reader.onerror=()=>openModal('Ошибка файла','Не удалось прочитать текстовый файл.');reader.readAsText(file);}else{openModal('Формат не поддерживается','Выберите текстовый файл или аудиофайл MP3, M4A, WAV, AAC либо OGG.');}e.target.value='';};
 const oldVoiceHandler=$('voiceBtn').onclick; $('voiceBtn').onclick=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech){openModal('Голосовой ввод','Ваш браузер не поддерживает Web Speech API.');return;} const rec=new Speech();rec.lang='ru-RU';rec.onresult=e=>{const transcript=e.results[0][0].transcript; $('description').value=transcript; const command=transcript.toLowerCase(); if(command.includes('рассчитать'))calculateAndSpeak(); else if(command.includes('сбросить')){document.querySelectorAll('input,textarea').forEach(el=>{if(el.type==='checkbox')el.checked=false;else if(el.type!=='radio')el.value='';}); document.querySelector('input[value="floor"]').checked=true;toggleMode();calculate();} else parseText();};rec.start();};
 
