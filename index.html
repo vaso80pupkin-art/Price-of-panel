@@ -348,7 +348,7 @@
       .settings-btn { transition:none !important; }
     }
 
-    @media print { @page { size:A4; margin:10mm; } *,body,body.light-theme { color:#111 !important; background:#fff !important; box-shadow:none !important; text-shadow:none !important; } body { min-width:0; font-size:10px; line-height:1.25; } .app { max-width:none; padding:0; } header { margin-bottom:6px; } .app-logo { width:90px !important; min-height:0; } .card { background:#fff !important; border:1px solid #bbb !important; page-break-inside:avoid; border-radius:8px; padding:8px; margin:5px 0; } .app > section:not(.result), .app > .two-col, .release-btn, .sticky-total, .actions, .theme-toggle, .settings-btn, .header-mark, .manager-select, footer { display:none !important; } .result { display:block !important; page-break-inside:avoid; } .result-grid { gap:4px; margin:6px 0; } .metric { padding:5px; } .metric b { font-size:12px; } .total { font-size:24px; } .pdf-meta { margin-top:7px; padding-top:6px; } .panel-print-preview { height:24px; margin:5px 0; } .photo-preview.visible { max-height:180px; display:block !important; } .subtle,.hint,.metric small { color:#444 !important; } .total,.price,.eyebrow { color:#111 !important; }
+    @media print { @page { size:A4; margin:10mm; } *,body,body.light-theme { color:#111 !important; background:#fff !important; box-shadow:none !important; text-shadow:none !important; } body { min-width:0; font-size:10px; line-height:1.25; } .app { max-width:none; padding:0; } header { margin-bottom:6px; } .app-logo { width:90px !important; min-height:0; } .card { background:#fff !important; border:1px solid #bbb !important; page-break-inside:avoid; border-radius:8px; padding:8px; margin:5px 0; } .app > section:not(.result), .app > .two-col, .release-btn, .sticky-total, .actions, .theme-toggle, .settings-btn, .header-mark, .manager-select, footer { display:none !important; } .result { display:block !important; page-break-inside:avoid; } .result-grid { gap:4px; margin:6px 0; } .metric { padding:5px; } .metric b { font-size:12px; } .total { font-size:24px; } .pdf-meta { margin-top:7px; padding-top:6px; } .panel-print-preview { height:24px; margin:5px 0; } .photo-preview.visible { max-height:180px; display:block !important; } .subtle,.hint,.metric small { color:#444 !important; } .total,.price,.eyebrow { color:#111 !important; } }
     @media (min-width:650px) { .app { padding-top:30px; } .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:start; } .two-col .card { margin:0 0 12px; } }
 
     .proposal-print { display:none; }
@@ -397,6 +397,76 @@
       .proposal-product .proposal-swatch.light { background:linear-gradient(135deg,#e8e6df,#bfc0b5 45%,#f8f7f1) !important; }
       .proposal-product .proposal-swatch.custom { background-size:cover !important; background-position:center !important; }
     }
+</style>
+<style id="mobile-fixes">
+/* === Адаптация под узкие экраны (320–400px). Только для экрана, печать и PDF не затрагиваются === */
+@media screen {
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body { overflow-x:hidden; }
+  .app { overflow-x:clip; padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+  :where(.app *) { min-width:0; }
+
+  img, svg, video, canvas { max-width:100%; height:auto; }
+  .app-logo { width:clamp(84px,30vw,120px); height:auto; min-height:0; flex:0 1 auto; }
+  .logo-wrap > div { min-width:0; }
+
+  h1, h2, h3, p, label, span, small, b, strong, button, .hint, .pill, .metric, .history-item, .pdf-meta, .warning, .ok, .discount-warning { overflow-wrap:break-word; }
+  .btn, .metric, .history-item, #pdfDetails, #breakdown, #prepNotes { overflow-wrap:anywhere; }
+  .btn { overflow-wrap:break-word; }
+  select, input, textarea { max-width:100%; }
+  select { text-overflow:ellipsis; }
+  h2 { font-size:clamp(16px,5vw,19px); }
+
+  .card-head { flex-wrap:wrap; row-gap:6px; }
+  .card-head > h2 { flex:1 1 auto; }
+  .card-head > :not(h2) { flex:0 0 auto; max-width:100%; }
+
+  .wall-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; }
+  .wall-actions { flex-wrap:wrap; }
+  .wall-actions > input { flex:1 1 64px; min-width:64px; }
+  .wall-actions > .btn { flex:0 0 auto; white-space:nowrap; }
+  .range-row { grid-template-columns:minmax(0,1fr) minmax(64px,86px); }
+  .project-panel-row { grid-template-columns:minmax(0,1fr) minmax(64px,82px) 38px; }
+
+  .metric b { font-size:clamp(15px,4.8vw,18px); }
+  .total { font-size:clamp(26px,9vw,34px); }
+  .sticky-total { gap:8px; }
+  .sticky-total small { min-width:0; }
+  .sticky-total strong { font-size:clamp(17px,5.6vw,21px); white-space:nowrap; }
+
+  .tooltip-text { max-width:min(240px,calc(100vw - 32px)); }
+  .release-btn { max-width:100%; white-space:normal; }
+
+  .modal-backdrop { overflow-y:auto; }
+  .modal { max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px); overflow-y:auto; overflow-wrap:anywhere; }
+  .modal .actions { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}
+@media screen and (max-width:640px) {
+  .screen-preview-table::after { left:8px; width:max-content; max-width:calc(100% - 16px); margin:7px 0 0 8px; box-sizing:border-box; text-align:center; }
+}
+@media screen and (max-width:360px) {
+  .app { padding-left:10px; padding-right:10px; }
+  .card { padding:14px 12px; border-radius:18px; }
+  .grid, .grid-3, .price-form, .modal .modal-fields { grid-template-columns:minmax(0,1fr); }
+  .modal { padding:14px; }
+}
+@media screen and (max-width:340px) {
+  .actions, .modal .actions { grid-template-columns:minmax(0,1fr); }
+  .result-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media screen and (min-width:381px) and (max-width:430px) {
+  .actions > .tooltip-container .tooltip-text { max-width:calc(100vw - 32px); }
+  .actions > .tooltip-container:nth-of-type(odd) .tooltip-text { left:auto; right:0; transform:translateY(5px); }
+  .actions > .tooltip-container:nth-of-type(even) .tooltip-text { left:0; transform:translateY(5px); }
+  .actions > .tooltip-container:nth-of-type(odd):hover .tooltip-text,
+  .actions > .tooltip-container:nth-of-type(odd):focus-within .tooltip-text,
+  .actions > .tooltip-container:nth-of-type(odd):active .tooltip-text,
+  .actions > .tooltip-container:nth-of-type(odd).tooltip-visible .tooltip-text,
+  .actions > .tooltip-container:nth-of-type(even):hover .tooltip-text,
+  .actions > .tooltip-container:nth-of-type(even):focus-within .tooltip-text,
+  .actions > .tooltip-container:nth-of-type(even):active .tooltip-text,
+  .actions > .tooltip-container:nth-of-type(even).tooltip-visible .tooltip-text { transform:translateY(0); }
+}
 </style>
 </head>
 <body>
