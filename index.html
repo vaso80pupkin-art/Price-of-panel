@@ -1,6 +1,149 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<script>
+/* Встроенная панель отладки: ловит ошибки и показывает их на телефоне */
+(function () {
+  'use strict';
+  var LOG = [];
+  window.__errLog = LOG;
+  var MAX = 500;
+  var origConsoleError = console.error;
+  var inside = false;
+
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function stamp() { var d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
+  function shortFile(u) {
+    try { u = String(u || ''); var q = u.split('?')[0].split('#')[0]; var parts = q.split('/'); return parts[parts.length - 1] || q || '(встроенный скрипт)'; } catch (e) { return String(u); }
+  }
+  function locFromStack(stack, skip) {
+    try {
+      var lines = String(stack || '').split('\n'), found = 0;
+      for (var i = 0; i < lines.length; i++) {
+        var m = lines[i].match(/([^\s()@]+):(\d+):(\d+)\)?\s*$/);
+        if (m) { if (found >= (skip || 0)) return shortFile(m[1]) + ':' + m[2] + ':' + m[3]; found++; }
+      }
+    } catch (e) {}
+    return '';
+  }
+  function fmt(v) {
+    try {
+      if (v instanceof Error) return (v.name ? v.name + ': ' : '') + v.message;
+      if (typeof v === 'string') return v;
+      if (v === undefined) return 'undefined';
+      if (typeof v === 'object' && v !== null) {
+        var seen = [];
+        return JSON.stringify(v, function (k, x) {
+          if (typeof x === 'object' && x !== null) { if (seen.indexOf(x) !== -1) return '[circular]'; seen.push(x); }
+          return x;
+        });
+      }
+      return String(v);
+    } catch (e) { return String(v); }
+  }
+  function add(kind, msg, where) {
+    try {
+      LOG.push({ t: stamp(), kind: kind, msg: String(msg), where: where || '' });
+      if (LOG.length > MAX) LOG.shift();
+      refresh();
+    } catch (e) {}
+  }
+  function refresh() {
+    try {
+      var b = document.getElementById('dbgBtn');
+      if (b) b.textContent = '🐞 Лог ошибок (' + LOG.length + ')';
+      if (document.getElementById('dbgOverlay')) renderList();
+    } catch (e) {}
+  }
+
+  window.addEventListener('error', function (e) {
+    if (e.target && e.target !== window) return; /* только ошибки JS */
+    var where = e.filename ? shortFile(e.filename) + ':' + (e.lineno || 0) + ':' + (e.colno || 0) : '';
+    if (e.error && e.error.stack && !where) where = locFromStack(e.error.stack, 0);
+    add('window.onerror', e.message || (e.error && e.error.message) || 'Неизвестная ошибка', where);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason;
+    add('unhandledrejection', fmt(r), r && r.stack ? locFromStack(r.stack, 0) : '');
+  });
+  console.error = function () {
+    try {
+      if (!inside) {
+        inside = true;
+        var args = Array.prototype.slice.call(arguments), where = '';
+        for (var i = 0; i < args.length; i++) { if (args[i] instanceof Error && args[i].stack) { where = locFromStack(args[i].stack, 0); break; } }
+        if (!where) where = locFromStack(new Error().stack, 1);
+        add('console.error', args.map(fmt).join(' '), where);
+        inside = false;
+      }
+    } catch (e) { inside = false; }
+    return origConsoleError.apply(console, arguments);
+  };
+
+  function asText() {
+    var head = 'Лог ошибок · ' + new Date().toLocaleString('ru-RU') + '\n' + navigator.userAgent + '\nВсего: ' + LOG.length + '\n';
+    return head + LOG.map(function (x, i) {
+      return '\n#' + (i + 1) + ' [' + x.t + '] ' + x.kind + '\n' + x.msg + (x.where ? '\n→ ' + x.where : '');
+    }).join('\n');
+  }
+  function copyText(text, done) {
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta);
+        ta.select(); ta.setSelectionRange(0, text.length); var ok = document.execCommand('copy'); document.body.removeChild(ta); done(ok);
+      } catch (e) { done(false); }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  function el(tag, css, text) { var n = document.createElement(tag); if (css) n.style.cssText = css; if (text != null) n.textContent = text; return n; }
+  function renderList() {
+    var box = document.getElementById('dbgList'), title = document.getElementById('dbgTitle');
+    if (!box) return;
+    title.textContent = '🐞 Лог ошибок (' + LOG.length + ')';
+    box.textContent = '';
+    if (!LOG.length) { box.appendChild(el('div', 'color:#9ab0a5;padding:18px 4px;text-align:center', 'Ошибок пока нет ✅')); return; }
+    for (var i = LOG.length - 1; i >= 0; i--) {
+      var x = LOG[i], row = el('div', 'padding:10px 0;border-bottom:1px solid #29423a99');
+      row.appendChild(el('div', 'font-size:11px;color:#b7f34a;font-weight:800', '#' + (i + 1) + ' · ' + x.t + ' · ' + x.kind));
+      row.appendChild(el('div', 'margin-top:3px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#eef7f0;white-space:pre-wrap;word-break:break-word', x.msg));
+      if (x.where) row.appendChild(el('div', 'margin-top:3px;font-size:11px;color:#9ab0a5;word-break:break-all', 'строка: ' + x.where));
+      box.appendChild(row);
+    }
+  }
+  function closePanel() { var o = document.getElementById('dbgOverlay'); if (o && o.parentNode) o.parentNode.removeChild(o); }
+  function openPanel() {
+    if (document.getElementById('dbgOverlay')) return;
+    var ov = el('div', 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;padding:14px');
+    ov.id = 'dbgOverlay';
+    var box = el('div', 'width:min(620px,100%);max-height:85vh;display:flex;flex-direction:column;background:#14221e;border:1px solid #29423a;border-radius:22px;padding:16px;box-shadow:0 20px 60px #000b;color:#eef7f0');
+    var title = el('h2', 'margin:0 0 8px;font-size:18px'); title.id = 'dbgTitle';
+    var list = el('div', 'flex:1;overflow:auto;-webkit-overflow-scrolling:touch;min-height:80px'); list.id = 'dbgList';
+    var actions = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px');
+    var bCopy = el('button', '', 'Скопировать всё'); bCopy.className = 'btn'; bCopy.type = 'button';
+    var bClear = el('button', '', 'Очистить'); bClear.className = 'btn secondary'; bClear.type = 'button';
+    var bClose = el('button', 'grid-column:1/-1', 'Закрыть'); bClose.className = 'btn secondary'; bClose.type = 'button';
+    bCopy.onclick = function () {
+      copyText(asText(), function (ok) { bCopy.textContent = ok ? 'Скопировано ✓' : 'Не удалось скопировать'; setTimeout(function () { bCopy.textContent = 'Скопировать всё'; }, 1600); });
+    };
+    bClear.onclick = function () { LOG.length = 0; refresh(); renderList(); };
+    bClose.onclick = closePanel;
+    ov.addEventListener('click', function (e) { if (e.target === ov) closePanel(); });
+    actions.appendChild(bCopy); actions.appendChild(bClear); actions.appendChild(bClose);
+    box.appendChild(title); box.appendChild(list); box.appendChild(actions); ov.appendChild(box); document.body.appendChild(ov);
+    renderList();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (t && t.closest && t.closest('#dbgBtn')) openPanel();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh); else refresh();
+})();
+</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b1110">
@@ -322,7 +465,7 @@
     <div id="screenPreviewTable" class="screen-preview-table" aria-label="Таблица предварительного расчёта"></div>
     <div class="actions"><button class="btn" id="copyBtn">Скопировать расчет</button><button class="btn secondary" id="whatsappBtn">Отправить PDF в WhatsApp</button><button class="btn secondary" id="invoiceBtn" style="display:none">Выставить счет</button><button class="btn secondary" id="printBtn">Сохранить PDF</button></div>
   </section>
-  <button class="release-btn" id="releaseBtn" type="button">🚀 Подготовка к релизу</button><footer>Предварительный расчет. Точная стоимость — после замера.<br><small>Версия 2.0 (09.11.2026)</small></footer>
+  <button class="release-btn" id="releaseBtn" type="button">🚀 Подготовка к релизу</button><button class="release-btn" id="dbgBtn" type="button" style="margin-top:6px">🐞 Лог ошибок (0)</button><footer>Предварительный расчет. Точная стоимость — после замера.<br><small>Версия 2.0 (09.11.2026)</small></footer>
 <div class="sticky-total"><small>Итоговая сумма</small><strong id="stickyTotal">0 тг</strong></div>
 </div>
 
