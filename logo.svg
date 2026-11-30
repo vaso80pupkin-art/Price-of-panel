@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="412" viewBox="0 -16 640 412" role="img" aria-labelledby="title desc">
+  <title id="title">FORONE.kz</title>
+  <desc id="desc">Логотип ForOne с бамбуковыми побегами в фирменном зелёном цвете.</desc>
+  <defs>
+    <style>
+      .brand { fill: #4a674b; stroke: #f4f7f5; stroke-width: 5; paint-order: stroke fill; stroke-linejoin: round; }
+      .stem { fill: none; stroke: #4a674b; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+      .node { fill: none; stroke: #f4f7f5; stroke-width: 3; stroke-linecap: round; }
+      .leaf { fill: #4a674b; stroke: #f4f7f5; stroke-width: 3; stroke-linejoin: round; }
+      .vein { fill: none; stroke: #f4f7f5; stroke-width: 2.5; stroke-linecap: round; opacity: .9; }
+      .rule { fill: none; stroke: #4a674b; stroke-width: 4; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <!-- Бамбуковые побеги, упрощённые по мотивам фирменного знака -->
+  <path class="stem" d="M405 205 C427 160 451 106 487 48"/>
+  <path class="stem" d="M425 205 C466 150 511 105 577 70"/>
+  <path class="node" d="M443 143 l20 12 M466 98 l20 12 M490 155 l16 13 M526 113 l17 13"/>
+
+  <path class="leaf" d="M487 49 C455 42 426 23 404 4 C438 9 470 22 492 42 C491 45 489 47 487 49Z"/>
+  <path class="vein" d="M486 44 C459 31 437 20 413 8"/>
+  <path class="leaf" d="M491 44 C497 16 514 1 535 0 C528 20 514 36 494 49Z"/>
+  <path class="vein" d="M493 45 C506 26 517 13 531 3"/>
+  <path class="leaf" d="M500 58 C528 44 562 42 596 48 C569 63 536 69 504 64Z"/>
+  <path class="vein" d="M505 59 C535 56 563 52 588 49"/>
+  <path class="leaf" d="M566 77 C585 53 610 43 637 47 C618 67 594 79 570 83Z"/>
+  <path class="vein" d="M572 78 C594 65 613 55 631 49"/>
+
+  <!-- Тонкие линии продолжают композицию исходного логотипа -->
+  <path class="rule" d="M24 184 H392 M522 184 H616"/>
+  <path class="rule" d="M24 305 H188 M340 305 H616"/>
+
+  <!-- Точный фирменный текст -->
+  <text class="brand" x="34" y="278" textLength="572" lengthAdjust="spacingAndGlyphs"
+        font-family="Georgia, 'Times New Roman', serif" font-size="98" font-weight="700"
+        letter-spacing="1.2">FORONE.kz</text>
+
+  <!-- Небольшая нижняя ветвь уравновешивает исходный знак -->
+  <path class="stem" d="M210 306 C194 332 177 354 151 383"/>
+  <path class="leaf" d="M190 337 C165 326 148 309 139 287 C163 295 183 310 195 331Z"/>
+  <path class="vein" d="M190 332 C171 316 157 304 143 292"/>
+  <path class="leaf" d="M177 357 C149 355 126 365 107 387 C136 387 160 378 179 364Z"/>
+  <path class="vein" d="M174 360 C150 370 132 379 114 386"/>
+</svg>
