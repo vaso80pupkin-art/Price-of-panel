@@ -1162,8 +1162,46 @@ function applyTheme(theme){ const light=theme==='light'; document.body.classList
 function initTheme(){ let theme='dark'; try{theme=localStorage.getItem('bambooTheme')||'dark';}catch(e){} applyTheme(theme); $('themeToggle').onclick=()=>applyTheme(document.body.classList.contains('light-theme')?'dark':'light'); }
  $('addWallBtn').onclick=addWall; $('managerSelect').value=normalizeManagerId(localStorage.getItem('selectedManager')); try{localStorage.setItem('selectedManager',$('managerSelect').value);}catch(e){} $('managerNamesBtn').onclick=showManagerNamesEditor; $('managerSelect').onchange=()=>{localStorage.setItem('selectedManager',$('managerSelect').value);calculate();}; $('copyPhoneBtn').onclick=()=>{const phone=$('clientPhone').value;if(phone)navigator.clipboard?.writeText(phone).then(()=>openModal('Готово','Телефон скопирован.'));}; $('newClientBtn').onclick=()=>{ $('clientName').value='';$('clientPhone').value='';$('clientPhone2').value='';$('description').value='';$('clientStatus').value='Новый';const firstPanelOption=$('panelSelect').options[1];$('panelSelect').value=firstPanelOption?.value||'';$('louverSelect').value='';document.querySelectorAll('[data-service]').forEach(x=>x.checked=false);$('innerCorner').checked=false;$('outerCorner').checked=false;$('lProfile').checked=false;$('led').checked=false;$('autoMaterials').checked=false;$('hasLift').checked=false;$('hiddenLouverDoor').checked=false;$('prepElectrician').checked=false;$('prepPlumber').checked=false;$('prepWalls').checked=false;$('liftHours').value='';$('radialAngles').value='';$('windows').value='';$('doors').value='';$('windowPerimeter').value='';$('doorPerimeter').value='';$('floorArea').value='';$('wallList').innerHTML='<div class="wall-row" data-wall-id="1"><div class="field"><label for="wallLength">Стена 1 · длина L, м</label><input id="wallLength" data-wall-length type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label for="wallHeight">Высота H, м</label><input id="wallHeight" data-wall-height type="number" min="0" step="0.01" placeholder="0"></div><div class="wall-actions"><button type="button" class="btn small secondary remove-wall hidden">×</button></div></div>';$('photoPreview').src='';$('photoPreview').classList.remove('visible');$('pdfPhotoImage').src='';$('pdfPhotoSection').classList.add('hidden');$('photoPdfTitle').classList.add('hidden');$('photoStatus').textContent='';document.querySelector('input[value="floor"]').checked=true;invoiceRequested=false;updateInvoiceButton();ensureWalls();$('wallList').querySelectorAll('input').forEach(input=>input.addEventListener('input',calculate));toggleMode();updatePriceLabels();save();calculate();}; ensureWalls(); $('standardWindowBtn').onclick=()=>{$('windows').value=1;$('windowPerimeter').value=4.8;calculate();}; $('standardDoorBtn').onclick=()=>{$('doors').value=1;$('doorPerimeter').value=5.4;calculate();}; $('calculateBtn').onclick=calculateAndSpeak; $('resetBtn').onclick=resetData; $('historyBtn').onclick=showHistory; $('invoiceBtn').onclick=showInvoice; updateInvoiceButton(); $('copyBtn').onclick=()=>{if(navigator.vibrate)navigator.vibrate(50); const result=calculate();if(!result)return;const text=buildClientText(result); navigator.clipboard?.writeText(text).then(()=>openModal('Готово','Сообщение скопировано для WhatsApp.')).catch(()=>openModal('Текст расчета',text));}; $('whatsappBtn').onclick=sendWhatsApp; $('printBtn').onclick=()=>{calculate();window.print();};
 $('fileInput').onchange=e=>{const file=e.target.files?.[0];if(!file)return;const name=file.name.toLowerCase();if(/\.(mp3|m4a|wav|aac|ogg)$/.test(name)||file.type.startsWith('audio/')){transcribeAudioFile(file);}else if(name.endsWith('.txt')||file.type==='text/plain'){const reader=new FileReader();reader.onload=()=>{$('description').value=String(reader.result||'');parseText();};reader.onerror=()=>openModal('Ошибка файла','Не удалось прочитать текстовый файл.');reader.readAsText(file);}else{openModal('Формат не поддерживается','Выберите текстовый файл или аудиофайл MP3, M4A, WAV, AAC либо OGG.');}e.target.value='';};
-const oldVoiceHandler=$('voiceBtn').onclick; $('voiceBtn').onclick=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech){openModal('Голосовой ввод','Ваш браузер не поддерживает Web Speech API.');return;} const rec=new Speech();rec.lang='ru-RU';rec.onresult=e=>{const transcript=e.results[0][0].transcript; $('description').value=transcript; const command=transcript.toLowerCase(); if(command.includes('рассчитать'))calculateAndSpeak(); else if(command.includes('сбросить')){document.querySelectorAll('input,textarea').forEach(el=>{if(el.type==='checkbox')el.checked=false;else if(el.type!=='radio')el.value='';}); document.querySelector('input[value="floor"]').checked=true;toggleMode();calculate();} else parseText();};rec.start();};
+function showVoiceError(code){
+ const messages={
+  'aborted':'Распознавание было прервано. Нажмите кнопку голосового ввода и попробуйте снова.',
+  'already-started':'Распознавание уже запущено. Подождите немного и попробуйте снова.',
+  'audio-capture':'Не удалось получить звук с микрофона. Проверьте, что микрофон подключён и разрешён браузеру.',
+  'language-not-supported':'Распознавание на русском языке недоступно в этом браузере или сервисе.',
+  'network':'Не удалось подключиться к сервису распознавания. Проверьте интернет-соединение и повторите попытку.',
+  'no-match':'Не удалось разобрать сказанную фразу. Повторите её или введите описание вручную.',
+  'no-speech':'Речь не обнаружена. Проверьте микрофон и попробуйте говорить после запуска распознавания.',
+  'not-allowed':'Нет доступа к микрофону или распознаванию речи. Разрешите доступ в настройках браузера и попробуйте снова.',
+  'not-supported':'Браузер или устройство не поддерживает запуск распознавания речи.',
+  'service-not-allowed':'Сервис распознавания речи запрещён браузером. Проверьте разрешения и настройки браузера.',
+  'start-failed':'Не удалось запустить распознавание речи. Проверьте разрешение на микрофон и попробуйте снова.'
+ };
+ openModal('Голосовой ввод',messages[code]||'Произошла ошибка распознавания речи. Попробуйте ещё раз или введите описание вручную.');
+}
 
+const oldVoiceHandler=$('voiceBtn').onclick; $('voiceBtn').onclick=()=>{
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){openModal('Голосовой ввод','Ваш браузер не поддерживает Web Speech API.');return;}
+ try{
+  const rec=new Speech();
+  rec.lang='ru-RU';
+  rec.onerror=e=>showVoiceError(e?.error||'unknown');
+  rec.onnomatch=()=>showVoiceError('no-match');
+  rec.onresult=e=>{
+   const transcript=String(e.results?.[e.resultIndex??0]?.[0]?.transcript||'').trim();
+   if(!transcript){showVoiceError('no-match');return;}
+   $('description').value=transcript;
+   const command=transcript.toLowerCase();
+   if(command.includes('рассчитать'))calculateAndSpeak();
+   else if(command.includes('сбросить')){document.querySelectorAll('input,textarea').forEach(el=>{if(el.type==='checkbox')el.checked=false;else if(el.type!=='radio')el.value='';}); document.querySelector('input[value="floor"]').checked=true;toggleMode();calculate();}
+   else parseText();
+  };
+  rec.start();
+ }catch(error){
+  const code=error?.name==='NotAllowedError'||error?.name==='SecurityError'?'not-allowed':error?.name==='InvalidStateError'?'already-started':error?.name==='NotSupportedError'?'not-supported':'start-failed';
+  showVoiceError(code);
+ }
+};
 const RELEASE_PROMPT=`Manus, мы закончили разработку. Наступил этап Сборка релиза. Наша задача — разбить текущий единый файл index.html на профессиональную структуру проекта. Сделай следующее:
 
 1. Создай структуру папок: css/, js/, assets/.
