@@ -512,6 +512,46 @@
 @media(max-width:640px){.manager-picker{width:100%;min-width:0}.manager-picker .manager-select{width:100%;min-width:0}}
 @media print{.manager-picker{display:none!important}}
 </style>
+<style id="theme-contrast-fixes">
+  /* Светлая тема: достаточная контрастность текста, статусов и границ контролов. */
+  body.light-theme {
+    --accent:#286b2b;
+    --accent-2:#176b43;
+    --danger:#b42318;
+  }
+  body.light-theme .modal {
+    background:linear-gradient(145deg,#ffffff,#f1f7f3);
+    color:var(--text);
+  }
+  body.light-theme .tooltip-text {
+    background:var(--surface);
+    color:var(--text);
+    border-color:var(--line);
+  }
+  body.light-theme .tooltip-text::after { border-top-color:var(--line); }
+  body.light-theme textarea,
+  body.light-theme input,
+  body.light-theme select,
+  body.light-theme .segmented {
+    border-color:#82968a;
+  }
+  body.light-theme .segmented input:checked + span { color:#ffffff; }
+  body.light-theme .warning { color:#8a3026; }
+  body.light-theme .discount-warning { color:#a12f2f; }
+  body.light-theme .ok,
+  body.light-theme .ai-progress-done { color:#176b43; }
+  body.light-theme .manager-editor-save { color:#176b43; }
+  body.light-theme .release-btn {
+    background:var(--surface-2);
+    border-color:#82968a;
+    color:var(--muted);
+    opacity:1;
+  }
+  body.light-theme .release-btn:hover { color:var(--text); }
+  body.light-theme .btn.danger {
+    background:linear-gradient(145deg,#c43c42,#a8202a);
+  }
+</style>
 </head>
 <body>
 <div class="app">
